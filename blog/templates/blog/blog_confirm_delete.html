@@ -1,0 +1,12 @@
+{% extends 'base.html'%}
+{%block title%} delete{%endblock%}
+{%block content%}
+<h2>Confirm Delete blog</h2>
+<p>Are you sure you want to delete the blog "{{ blog.name }}"?</p>  
+<form method="post">
+    {% csrf_token %}
+    <button type="submit">Confirm Delete</button>   
+    <a href="{% url 'blog_list' %}">Cancel</a>
+</form>
+
+{%endblock%}

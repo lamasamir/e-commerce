@@ -1,0 +1,230 @@
+{% extends 'base.html' %}
+{% block title %}Payment Successful — ShopMe{% endblock %}
+
+{% block extra_head %}
+<style>
+    .success-page {
+        max-width: 520px;
+        margin: 3rem auto 0;
+        text-align: center;
+    }
+
+    /* ── CARD ── */
+    .success-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        overflow: hidden;
+        animation: popUp 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275) both;
+    }
+
+    @keyframes popUp {
+        from { opacity: 0; transform: scale(0.92) translateY(16px); }
+        to   { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .success-card__top {
+        height: 5px;
+        background: linear-gradient(90deg, #10B981, #34D399);
+    }
+
+    .success-card__body {
+        padding: 3rem 2.5rem 2.5rem;
+    }
+
+    /* ── ICON ── */
+    .success-icon {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        background: #D1FAE5;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0 auto 1.5rem;
+        animation: scaleIn 0.4s ease 0.2s both;
+    }
+
+    @keyframes scaleIn {
+        from { transform: scale(0); }
+        to   { transform: scale(1); }
+    }
+
+    .success-icon svg {
+        width: 36px;
+        height: 36px;
+        stroke: #065F46;
+        stroke-width: 2.5;
+        fill: none;
+        stroke-linecap: round;
+        stroke-linejoin: round;
+    }
+
+    /* Animated checkmark */
+    .checkmark-path {
+        stroke-dasharray: 60;
+        stroke-dashoffset: 60;
+        animation: drawCheck 0.5s ease 0.5s forwards;
+    }
+
+    @keyframes drawCheck {
+        to { stroke-dashoffset: 0; }
+    }
+
+    /* ── TEXT ── */
+    .success-card__title {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: var(--ink);
+        margin-bottom: 0.6rem;
+        animation: fadeUp 0.4s ease 0.3s both;
+    }
+
+    .success-card__subtitle {
+        font-size: 0.92rem;
+        color: var(--warm-mid);
+        line-height: 1.6;
+        animation: fadeUp 0.4s ease 0.4s both;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(8px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── DETAIL STRIP ── */
+    .success-details {
+        background: var(--cream);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 1.1rem 1.4rem;
+        margin: 1.75rem 0;
+        text-align: left;
+        animation: fadeUp 0.4s ease 0.45s both;
+    }
+
+    .success-detail-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.87rem;
+        padding: 0.45rem 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .success-detail-row:last-child { border-bottom: none; }
+    .success-detail-row span:first-child { color: var(--warm-mid); }
+    .success-detail-row span:last-child { font-weight: 500; color: var(--ink); }
+
+    .amount-value {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.1rem !important;
+        font-weight: 700 !important;
+        color: #065F46 !important;
+    }
+
+    /* ── ACTIONS ── */
+    .success-actions {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+        animation: fadeUp 0.4s ease 0.5s both;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.75rem 1.5rem;
+        border-radius: 4px;
+        transition: background 0.2s, color 0.2s, transform 0.15s;
+        border: none;
+        cursor: pointer;
+        width: 100%;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #b83915; }
+    .btn-ghost { background: transparent; color: var(--warm-mid); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); color: var(--ink); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="success-page">
+
+    <div class="success-card">
+        <div class="success-card__top"></div>
+
+        <div class="success-card__body">
+
+            <!-- Animated checkmark -->
+            <div class="success-icon">
+                <svg viewBox="0 0 24 24">
+                    <polyline class="checkmark-path" points="20 6 9 17 4 12"/>
+                </svg>
+            </div>
+
+            <h1 class="success-card__title">Payment Successful!</h1>
+            <p class="success-card__subtitle">
+                Your payment has been processed and your order is confirmed.
+                A confirmation has been recorded.
+            </p>
+
+            <!-- Payment details -->
+            {% if payment %}
+            <div class="success-details">
+                <div class="success-detail-row">
+                    <span>Order ID</span>
+                    <span>#{{ payment.order.id }}</span>
+                </div>
+                <div class="success-detail-row">
+                    <span>Transaction ID</span>
+                    <span style="font-size:0.78rem; font-family:monospace;">{{ payment.transaction_id }}</span>
+                </div>
+                <div class="success-detail-row">
+                    <span>Payment Method</span>
+                    <span>
+                        {% with pm=payment.payment_method|lower %}
+                            {% if pm == 'card' %}💳
+                            {% elif pm == 'esewa' %}📱
+                            {% elif pm == 'khalti' %}🟣
+                            {% elif pm == 'bank_transfer' %}🏦
+                            {% endif %}
+                        {% endwith %}
+                        {{ payment.payment_method|default:payment.order.payment_method }}
+                    </span>
+                </div>
+                <div class="success-detail-row">
+                    <span>Amount Paid</span>
+                    <span class="amount-value">Rs {{ payment.amount }}</span>
+                </div>
+            </div>
+            {% else %}
+            <div class="success-details">
+                <div class="success-detail-row">
+                    <span>Status</span>
+                    <span>✅ Confirmed</span>
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="success-actions">
+                <a href="{% url 'order_list' %}" class="btn btn-primary">View My Orders</a>
+                <a href="{% url 'product_list' %}" class="btn btn-ghost">Continue Shopping</a>
+            </div>
+
+        </div>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,246 @@
+{% extends 'base.html' %}
+{% block title %}{{ blog.title }} — ShopMe{% endblock %}
+
+{% block extra_head %}
+<style>
+    .blog-detail {
+        max-width: 720px;
+        margin: 0 auto;
+    }
+
+    /* ── BACK ── */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        text-decoration: none;
+        margin-bottom: 2.5rem;
+        transition: color 0.2s;
+    }
+
+    .back-link:hover { color: var(--ink); }
+    .back-link::before { content: '←'; font-size: 1rem; letter-spacing: 0; }
+
+    /* ── ARTICLE HEADER ── */
+    .blog-header {
+        margin-bottom: 2.5rem;
+        animation: fadeUp 0.4s ease both;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .blog-header__label {
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 0.75rem;
+    }
+
+    .blog-header__title {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(1.9rem, 5vw, 3rem);
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--ink);
+        margin-bottom: 1.25rem;
+    }
+
+    .blog-header__meta {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        font-size: 0.83rem;
+        color: var(--warm-mid);
+        flex-wrap: wrap;
+    }
+
+    .blog-header__meta-dot {
+        width: 3px;
+        height: 3px;
+        border-radius: 50%;
+        background: var(--border);
+        flex-shrink: 0;
+    }
+
+    .blog-header__author {
+        font-weight: 500;
+        color: var(--ink);
+    }
+
+    /* ── DIVIDER ── */
+    .blog-divider {
+        height: 1px;
+        background: linear-gradient(90deg, var(--accent), var(--border) 60%, transparent);
+        margin: 2rem 0 2.5rem;
+    }
+
+    /* ── CONTENT ── */
+    .blog-content {
+        font-size: 1.05rem;
+        line-height: 1.85;
+        color: #2e2925;
+        animation: fadeUp 0.5s ease 0.1s both;
+    }
+
+    .blog-content p {
+        margin-bottom: 1.4em;
+    }
+
+    .blog-content p:last-child { margin-bottom: 0; }
+
+    /* ── ADMIN ACTIONS ── */
+    .blog-admin {
+        margin-top: 3rem;
+        padding-top: 1.5rem;
+        border-top: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        animation: fadeUp 0.5s ease 0.15s both;
+    }
+
+    .blog-admin__label {
+        font-size: 0.75rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+    }
+
+    .blog-admin__actions { display: flex; gap: 0.5rem; }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 4px;
+        transition: background 0.2s, color 0.2s, transform 0.15s;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-ghost { background: transparent; color: var(--warm-mid); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); color: var(--ink); }
+    .btn-danger { background: transparent; color: #b83915; border: 1px solid #E8C4B8; }
+    .btn-danger:hover { background: #b83915; color: #fff; }
+
+    /* ── READING TIME ── */
+    .reading-time {
+        font-size: 0.8rem;
+        color: var(--warm-mid);
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    /* ── COVER IMAGE ── */
+    .blog-cover {
+        width: 100%;
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 2.5rem;
+        border: 1px solid var(--border);
+        animation: fadeUp 0.45s ease 0.05s both;
+        position: relative;
+        background: var(--cream);
+    }
+
+    .blog-cover img {
+        width: 100%;
+        max-height: 420px;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.6s ease;
+    }
+
+    .blog-cover:hover img {
+        transform: scale(1.015);
+    }
+
+    .blog-cover::after {
+        content: '';
+        position: absolute;
+        inset: auto 0 0 0;
+        height: 35%;
+        background: linear-gradient(to top, rgba(26,23,20,0.06), transparent);
+        pointer-events: none;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<article class="blog-detail">
+
+    <a href="{% url 'blog_list' %}" class="back-link">Back to Blog</a>
+
+    <header class="blog-header">
+        <p class="blog-header__label">Blog Post</p>
+        <h1 class="blog-header__title">{{ blog.title }}</h1>
+        <div class="blog-header__meta">
+            <span class="blog-header__author">{{ blog.author }}</span>
+            <span class="blog-header__meta-dot"></span>
+            <span>{{ blog.created_at|date:"F j, Y" }}</span>
+            <span class="blog-header__meta-dot"></span>
+            <span class="reading-time">⏱ <span id="readingTime">—</span></span>
+        </div>
+    </header>
+
+    <div class="blog-divider"></div>
+
+    {% if blog.image %}
+    <div class="blog-cover">
+        <img src="{{ blog.image.url }}" alt="{{ blog.title }}">
+    </div>
+    {% endif %}
+
+    <div class="blog-content" id="blogContent">
+        {{ blog.content|linebreaks }}
+    </div>
+
+    {% if user.is_staff %}
+        <div class="blog-admin">
+            <span class="blog-admin__label">Staff Controls</span>
+            <div class="blog-admin__actions">
+                {% comment %} Uncomment when blog_edit url is available:
+                <a href="{% url 'blog_edit' blog.id %}" class="btn btn-ghost">✏️ Edit</a>
+                {% endcomment %}
+                <a href="{% url 'blog_delete' blog.id %}" class="btn btn-danger">🗑 Delete</a>
+            </div>
+        </div>
+    {% endif %}
+
+</article>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // Reading time estimate
+    const content = document.getElementById('blogContent');
+    const rtEl    = document.getElementById('readingTime');
+
+    if (content && rtEl) {
+        const words   = content.innerText.trim().split(/\s+/).filter(Boolean).length;
+        const minutes = Math.max(1, Math.round(words / 200));
+        rtEl.textContent = minutes + ' min read';
+    }
+</script>
+{% endblock %}

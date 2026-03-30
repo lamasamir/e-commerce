@@ -1,0 +1,323 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Categories — ShopMe{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ── PAGE HEADER ── */
+    .page-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 3rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 700;
+        line-height: 1.1;
+        color: var(--ink);
+    }
+
+    .page-header p {
+        margin-top: 0.4rem;
+        font-size: 0.88rem;
+        color: var(--warm-mid);
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 3px;
+        transition: background 0.2s, color 0.2s, transform 0.15s;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #b83915; }
+    .btn-ghost { background: transparent; color: var(--warm-mid); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); color: var(--ink); }
+    .btn-danger { background: transparent; color: #b83915; border: 1px solid #E8C4B8; }
+    .btn-danger:hover { background: #b83915; color: #fff; }
+
+    /* ── CATEGORY GRID ── */
+    .category-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 1.75rem;
+    }
+
+    .category-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: box-shadow 0.25s, transform 0.25s;
+        animation: fadeUp 0.4s ease both;
+        text-decoration: none;  /* card is now an <a> */
+        color: inherit;
+    }
+
+    .category-card:nth-child(1) { animation-delay: 0.05s; }
+    .category-card:nth-child(2) { animation-delay: 0.10s; }
+    .category-card:nth-child(3) { animation-delay: 0.15s; }
+    .category-card:nth-child(4) { animation-delay: 0.20s; }
+    .category-card:nth-child(5) { animation-delay: 0.25s; }
+    .category-card:nth-child(6) { animation-delay: 0.30s; }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(14px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .category-card:hover {
+        box-shadow: 0 8px 32px rgba(26, 23, 20, 0.10);
+        transform: translateY(-3px);
+    }
+
+    /* Image mosaic */
+    .category-card__images {
+        position: relative;
+        overflow: hidden;
+        background: var(--cream);
+    }
+
+    /* Single image */
+    .category-card__images.count-1 {
+        aspect-ratio: 16 / 9;
+    }
+
+    .category-card__images.count-1 img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+        display: block;
+    }
+
+    .category-card:hover .category-card__images.count-1 img {
+        transform: scale(1.04);
+    }
+
+    /* Two images */
+    .category-card__images.count-2 {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        aspect-ratio: 16 / 9;
+        gap: 2px;
+    }
+
+    .category-card__images.count-2 img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+
+    /* Three or more */
+    .category-card__images.count-3plus {
+        display: grid;
+        grid-template-columns: 2fr 1fr;
+        grid-template-rows: 1fr 1fr;
+        aspect-ratio: 16 / 9;
+        gap: 2px;
+    }
+
+    .category-card__images.count-3plus img:first-child {
+        grid-row: 1 / 3;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .category-card__images.count-3plus img:not(:first-child) {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .category-card__images.count-3plus img:nth-child(n+4) {
+        display: none;
+    }
+
+    /* No-image placeholder */
+    .category-card__no-image {
+        aspect-ratio: 16 / 9;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.4rem;
+        background: var(--cream);
+        color: var(--warm-mid);
+    }
+
+    .category-card__no-image span { font-size: 2rem; opacity: 0.35; }
+    .category-card__no-image p { font-size: 0.78rem; opacity: 0.5; }
+
+    /* Body */
+    .category-card__body {
+        padding: 1.1rem 1.25rem 0.75rem;
+        flex: 1;
+    }
+
+    .category-card__name {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.3;
+    }
+
+    .category-card__count {
+        font-size: 0.78rem;
+        color: var(--warm-mid);
+        margin-top: 0.25rem;
+    }
+
+    /* Footer */
+    .category-card__footer {
+        padding: 0.75rem 1.25rem 1.1rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+    }
+
+    .category-card__arrow {
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--accent);
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+        transition: gap 0.2s;
+    }
+
+    .category-card:hover .category-card__arrow { gap: 0.55rem; }
+
+    .category-card__footer .admin-actions {
+        display: flex;
+        gap: 0.4rem;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 5rem 2rem;
+        color: var(--warm-mid);
+    }
+
+    .empty-state__icon { font-size: 3rem; margin-bottom: 1rem; opacity: 0.4; }
+
+    .empty-state h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        color: var(--ink);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p { font-size: 0.9rem; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+    <div class="page-header">
+        <div>
+            <h1>Categories</h1>
+            <p>Browse all product categories</p>
+        </div>
+        {% if user.is_staff %}
+            <a href="{% url 'category_add' %}" class="btn btn-primary">+ Add Category</a>
+        {% endif %}
+    </div>
+
+    <div class="category-grid">
+        {% for category in categories %}
+
+            <a href="{% url 'product_list' %}?category={{ category.id }}"
+               class="category-card">
+
+                <!-- Images mosaic -->
+                {% with images=category.images.all count=category.images.count %}
+                    {% if count == 0 %}
+                        <div class="category-card__no-image">
+                            <span>🗂️</span>
+                            <p>No image</p>
+                        </div>
+                    {% elif count == 1 %}
+                        <div class="category-card__images count-1">
+                            <img src="{{ images.0.image.url }}" alt="{{ images.0.alt_text|default:category.name }}">
+                        </div>
+                    {% elif count == 2 %}
+                        <div class="category-card__images count-2">
+                            {% for img in images %}
+                                <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:category.name }}">
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        <div class="category-card__images count-3plus">
+                            {% for img in images %}
+                                <img src="{{ img.image.url }}" alt="{{ img.alt_text|default:category.name }}">
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                {% endwith %}
+
+                <div class="category-card__body">
+                    <h2 class="category-card__name">{{ category.name }}</h2>
+                    <p class="category-card__count">
+                        {{ category.products.count }} product{{ category.products.count|pluralize }}
+                    </p>
+                </div>
+
+                <div class="category-card__footer">
+                    <span class="category-card__arrow">Browse →</span>
+
+                    {% if user.is_staff %}
+                        <div class="admin-actions" onclick="event.preventDefault()">
+                            <a href="{% url 'category_edit' category.id %}" class="btn btn-ghost" title="Edit">✏️ Edit</a>
+                            <a href="{% url 'category_delete' category.id %}" class="btn btn-danger" title="Delete">🗑</a>
+                        </div>
+                    {% endif %}
+                </div>
+
+            </a>
+
+        {% empty %}
+
+            <div class="empty-state">
+                <div class="empty-state__icon">🗂️</div>
+                <h2>No categories yet</h2>
+                <p>Categories you add will appear here.</p>
+                {% if user.is_staff %}
+                    <br>
+                    <a href="{% url 'category_add' %}" class="btn btn-primary">Add the first category</a>
+                {% endif %}
+            </div>
+
+        {% endfor %}
+    </div>
+
+{% endblock %}

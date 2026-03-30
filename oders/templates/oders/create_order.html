@@ -1,0 +1,396 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Create Order — ShopMe{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-page {
+        max-width: 680px;
+        margin: 0 auto;
+    }
+
+    .form-page__back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        text-decoration: none;
+        margin-bottom: 2rem;
+        transition: color 0.2s;
+    }
+
+    .form-page__back:hover { color: var(--ink); }
+    .form-page__back::before { content: '←'; font-size: 1rem; letter-spacing: 0; }
+
+    .form-page__header {
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .form-page__header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--ink);
+    }
+
+    .form-page__header p {
+        margin-top: 0.4rem;
+        font-size: 0.88rem;
+        color: var(--warm-mid);
+    }
+
+    /* ── CARD ── */
+    .form-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 2.5rem;
+        animation: fadeUp 0.35s ease both;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .form-section { margin-bottom: 2rem; }
+
+    .form-section__title {
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    /* ── FIELD GRID ── */
+    .field-row {
+        display: grid;
+        gap: 1.25rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .field-row.cols-2 { grid-template-columns: 1fr 1fr; }
+    .field-row.cols-1 { grid-template-columns: 1fr; }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+
+    .field label {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--ink);
+        letter-spacing: 0.02em;
+    }
+
+    .field label .req { color: var(--accent); margin-left: 2px; }
+
+    .field input,
+    .field select {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.92rem;
+        color: var(--ink);
+        background: var(--cream);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 0.65rem 0.85rem;
+        outline: none;
+        width: 100%;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        appearance: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(200, 66, 26, 0.1);
+        background: #fff;
+    }
+
+    .field__help { font-size: 0.78rem; color: var(--warm-mid); }
+
+    /* ── PAYMENT METHOD CARDS ── */
+    .payment-options {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 0.75rem;
+        margin-bottom: 0;
+    }
+
+    .payment-option {
+        position: relative;
+    }
+
+    .payment-option input[type="radio"] {
+        position: absolute;
+        opacity: 0;
+        width: 0;
+        height: 0;
+    }
+
+    .payment-option label {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        padding: 1rem 0.75rem;
+        background: var(--cream);
+        border: 1.5px solid var(--border);
+        border-radius: 6px;
+        cursor: pointer;
+        text-align: center;
+        transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--warm-mid);
+        letter-spacing: 0.01em;
+        user-select: none;
+    }
+
+    .payment-option label:hover {
+        border-color: var(--accent);
+        background: #fff;
+        color: var(--ink);
+    }
+
+    .payment-option input[type="radio"]:checked + label {
+        border-color: var(--accent);
+        background: #fff;
+        color: var(--ink);
+        box-shadow: 0 0 0 3px rgba(200, 66, 26, 0.1);
+    }
+
+    .payment-option__icon {
+        font-size: 1.5rem;
+        line-height: 1;
+    }
+
+    /* ── LIVE TOTAL ── */
+    .order-summary {
+        background: var(--cream);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        padding: 1.25rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-top: 0.5rem;
+    }
+
+    .order-summary__label {
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+    }
+
+    .order-summary__total {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    .order-summary__total span {
+        font-size: 0.85rem;
+        font-family: 'DM Sans', sans-serif;
+        color: var(--warm-mid);
+        font-weight: 400;
+        margin-right: 0.25rem;
+    }
+
+    /* ── ACTIONS ── */
+    .form-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        padding-top: 1.75rem;
+        border-top: 1px solid var(--border);
+        margin-top: 2rem;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.65rem 1.5rem;
+        border-radius: 4px;
+        transition: background 0.2s, color 0.2s, transform 0.15s;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #b83915; }
+    .btn-ghost { background: transparent; color: var(--warm-mid); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); color: var(--ink); }
+
+    @media (max-width: 560px) {
+        .form-card { padding: 1.5rem; }
+        .field-row.cols-2 { grid-template-columns: 1fr; }
+        .form-actions { flex-direction: column-reverse; }
+        .form-actions .btn { width: 100%; justify-content: center; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-page">
+
+    <a href="{% url 'order_list' %}" class="form-page__back">Back to Orders</a>
+
+    <div class="form-page__header">
+        <h1>Create New Order</h1>
+        <p>Fill in the details below to place a new order.</p>
+    </div>
+
+    <div class="form-card">
+        <form method="POST" action="{% url 'create_order' %}" novalidate>
+            {% csrf_token %}
+
+            <!-- CUSTOMER -->
+            <div class="form-section">
+                <div class="form-section__title">Customer</div>
+                <div class="field-row cols-1">
+                    <div class="field">
+                        <label for="customer_name">Customer Name <span class="req">*</span></label>
+                        <input type="text" id="customer_name" name="customer_name"
+                               placeholder="e.g. Jane Smith" required>
+                    </div>
+                </div>
+            </div>
+
+            <!-- ORDER ITEMS -->
+            <div class="form-section">
+                <div class="form-section__title">Order Details</div>
+
+                <div class="field-row cols-1">
+                    <div class="field">
+                        <label for="product">Product <span class="req">*</span></label>
+                        <input type="text" id="product" name="product"
+                               placeholder="e.g. Wireless Headphones" required>
+                    </div>
+                </div>
+
+                <div class="field-row cols-2">
+                    <div class="field">
+                        <label for="quantity">Quantity <span class="req">*</span></label>
+                        <input type="number" id="quantity" name="quantity"
+                               min="1" value="1" required>
+                    </div>
+                    <div class="field">
+                        <label for="price">Unit Price <span class="req">*</span></label>
+                        <input type="number" id="price" name="price"
+                               step="0.01" min="0" placeholder="0.00" required>
+                        <span class="field__help">Price per single item</span>
+                    </div>
+                </div>
+
+                <!-- Live total -->
+                <div class="order-summary">
+                    <span class="order-summary__label">Order Total</span>
+                    <span class="order-summary__total">
+                        <span>Rs</span><span id="liveTotal">0.00</span>
+                    </span>
+                </div>
+            </div>
+
+            <!-- PAYMENT METHOD -->
+            <div class="form-section">
+                <div class="form-section__title">Payment Method</div>
+
+                <div class="payment-options">
+
+                    <div class="payment-option">
+                        <input type="radio" id="pay_cash" name="payment_method" value="cash" checked>
+                        <label for="pay_cash">
+                            <span class="payment-option__icon">💵</span>
+                            Cash
+                        </label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="pay_card" name="payment_method" value="card">
+                        <label for="pay_card">
+                            <span class="payment-option__icon">💳</span>
+                            Card
+                        </label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="pay_esewa" name="payment_method" value="esewa">
+                        <label for="pay_esewa">
+                            <span class="payment-option__icon">📱</span>
+                            eSewa
+                        </label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="pay_khalti" name="payment_method" value="khalti">
+                        <label for="pay_khalti">
+                            <span class="payment-option__icon">🟣</span>
+                            Khalti
+                        </label>
+                    </div>
+
+                    <div class="payment-option">
+                        <input type="radio" id="pay_bank" name="payment_method" value="bank_transfer">
+                        <label for="pay_bank">
+                            <span class="payment-option__icon">🏦</span>
+                            Bank Transfer
+                        </label>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'order_list' %}" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary">Create Order</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const qtyInput   = document.getElementById('quantity');
+    const priceInput = document.getElementById('price');
+    const liveTotal  = document.getElementById('liveTotal');
+
+    function updateTotal() {
+        const qty   = parseFloat(qtyInput.value)   || 0;
+        const price = parseFloat(priceInput.value) || 0;
+        liveTotal.textContent = (qty * price).toFixed(2);
+    }
+
+    qtyInput.addEventListener('input', updateTotal);
+    priceInput.addEventListener('input', updateTotal);
+</script>
+{% endblock %}

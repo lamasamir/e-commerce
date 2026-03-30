@@ -1,0 +1,228 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Orders — ShopMe{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ── PAGE HEADER ── */
+    .page-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 3rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .page-header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 700;
+        line-height: 1.1;
+        color: var(--ink);
+    }
+
+    .page-header p {
+        margin-top: 0.4rem;
+        font-size: 0.88rem;
+        color: var(--warm-mid);
+    }
+
+    /* ── BUTTON ── */
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 3px;
+        transition: background 0.2s, color 0.2s, transform 0.15s;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #b83915; }
+    .btn-sm { padding: 0.4rem 0.85rem; font-size: 0.75rem; }
+    .btn-ghost { background: transparent; color: var(--warm-mid); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); color: var(--ink); }
+
+    /* ── STATUS BADGE ── */
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.3rem;
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        padding: 0.25rem 0.65rem;
+        border-radius: 20px;
+        white-space: nowrap;
+    }
+
+    .badge::before {
+        content: '';
+        width: 5px;
+        height: 5px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.7;
+    }
+
+    .badge-pending   { background: #FEF3C7; color: #92400E; }
+    .badge-confirmed { background: #D1FAE5; color: #065F46; }
+    .badge-shipped   { background: #DBEAFE; color: #1E40AF; }
+    .badge-delivered { background: #E0E7FF; color: #3730A3; }
+    .badge-cancelled { background: #FEE2E2; color: #991B1B; }
+    .badge-default   { background: var(--cream); color: var(--warm-mid); }
+
+    /* ── TABLE CARD ── */
+    .table-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        animation: fadeUp 0.35s ease both;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table thead {
+        background: var(--cream);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .data-table th {
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        padding: 0.9rem 1.25rem;
+        text-align: left;
+        white-space: nowrap;
+    }
+
+    .data-table td {
+        font-size: 0.9rem;
+        color: var(--ink);
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    .data-table tbody tr:last-child td { border-bottom: none; }
+
+    .data-table tbody tr {
+        transition: background 0.15s;
+    }
+
+    .data-table tbody tr:hover { background: rgba(26,23,20,0.02); }
+
+    .order-id {
+        font-family: 'DM Sans', sans-serif;
+        font-weight: 500;
+        font-size: 0.82rem;
+        color: var(--accent);
+        letter-spacing: 0.04em;
+    }
+
+    .order-customer { font-weight: 500; }
+
+    .order-total {
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .order-actions { display: flex; gap: 0.4rem; }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--warm-mid);
+    }
+
+    .empty-state__icon { font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.4; }
+
+    .empty-state h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.4rem;
+        color: var(--ink);
+        margin-bottom: 0.4rem;
+    }
+
+    .empty-state p { font-size: 0.88rem; margin-bottom: 1.5rem; }
+
+    /* Responsive scroll */
+    .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+</style>
+{% endblock %}
+
+{% block content %}
+
+    <div class="page-header">
+        <div>
+            <h1>Orders</h1>
+            <p>All customer orders at a glance</p>
+        </div>
+    </div>
+
+{% for order in orders %}
+<tr>
+    <td><span class="order-id">#{{ order.id }}</span></td>
+    <td>
+        {% with s=order.status|lower %}
+        <span class="badge
+            {% if s == 'pending' %}badge-pending
+            {% elif s == 'confirmed' %}badge-confirmed
+            {% elif s == 'shipped' %}badge-shipped
+            {% elif s == 'delivered' %}badge-delivered
+            {% elif s == 'cancelled' %}badge-cancelled
+            {% else %}badge-default{% endif %}">
+            {{ order.status|default:"—" }}
+        </span>
+        {% endwith %}
+    </td>
+    <td>
+        {% for item in order.items.all %}
+            {{ item.product.name }}{% if not forloop.last %}, {% endif %}
+        {% endfor %}
+    </td>
+    <td>
+        {% for item in order.items.all %}
+            {{ item.quantity }}{% if not forloop.last %}, {% endif %}
+        {% endfor %}
+    </td>
+    <td>
+        {% for item in order.items.all %}
+            Rs {{ item.price }}{% if not forloop.last %}, {% endif %}
+        {% endfor %}
+    </td>
+    <td class="order-total">Rs {{ order.total_amount }}</td>
+    <td>
+        <div class="order-actions">
+            <a href="{% url 'order_detail' order.id %}" class="btn btn-ghost btn-sm">View</a>
+        </div>
+    </td>
+</tr>
+{% endfor %}
+
+
+{% endblock %}

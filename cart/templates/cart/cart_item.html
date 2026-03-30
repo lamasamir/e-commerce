@@ -1,0 +1,11 @@
+{% extends 'base.html' %}
+
+{% load static %}
+{%block title%}Cart Item{% endblock %}
+
+{% block content %}
+<h1>Cart Item</h1>
+<p>Product: {{ item.product.name }}</p>
+<p>Quantity: {{ item.quantity }}</p>
+<p>Total Price: ${{ item.total_price }}</p>
+{% endblock %}  

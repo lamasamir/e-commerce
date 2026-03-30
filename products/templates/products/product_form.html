@@ -1,0 +1,450 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}{% if product %}Edit Product{% else %}Add Product{% endif %} — ShopMe{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-page {
+        max-width: 740px;
+        margin: 0 auto;
+    }
+
+    .form-page__back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        text-decoration: none;
+        margin-bottom: 2rem;
+        transition: color 0.2s;
+    }
+
+    .form-page__back:hover { color: var(--ink); }
+    .form-page__back::before { content: '←'; font-size: 1rem; letter-spacing: 0; }
+
+    .form-page__header {
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .form-page__header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--ink);
+    }
+
+    .form-page__header p {
+        margin-top: 0.4rem;
+        font-size: 0.88rem;
+        color: var(--warm-mid);
+    }
+
+    /* ── CARD ── */
+    .form-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 2.5rem;
+        animation: fadeUp 0.35s ease both;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── SECTIONS ── */
+    .form-section { margin-bottom: 2rem; }
+
+    .form-section__title {
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    /* ── FIELDS ── */
+    .field-row {
+        display: grid;
+        gap: 1.25rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .field-row.cols-2 { grid-template-columns: 1fr 1fr; }
+    .field-row.cols-1 { grid-template-columns: 1fr; }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+    }
+
+    .field label {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--ink);
+        letter-spacing: 0.02em;
+    }
+
+    .field label .req { color: var(--accent); margin-left: 2px; }
+
+    .field input:not([type="file"]):not([type="checkbox"]),
+    .field select,
+    .field textarea {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.92rem;
+        color: var(--ink);
+        background: var(--cream);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 0.65rem 0.85rem;
+        outline: none;
+        width: 100%;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        appearance: none;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(200, 66, 26, 0.1);
+        background: #fff;
+    }
+
+    .field textarea {
+        resize: vertical;
+        min-height: 110px;
+        line-height: 1.65;
+    }
+
+    .field select {
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236B5D4F' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+        background-repeat: no-repeat;
+        background-position: right 0.9rem center;
+        padding-right: 2.5rem;
+    }
+
+    .field__errors {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .field__errors li { font-size: 0.8rem; color: #b83915; }
+    .field__help { font-size: 0.78rem; color: var(--warm-mid); }
+
+    /* ── NON-FIELD ERRORS ── */
+    .form-alert {
+        background: #FEF2EE;
+        border: 1px solid #E8C4B8;
+        border-left: 3px solid var(--accent);
+        border-radius: 0 4px 4px 0;
+        padding: 0.85rem 1.1rem;
+        margin-bottom: 1.75rem;
+        font-size: 0.86rem;
+        color: #7a2a14;
+    }
+
+    .form-alert ul { list-style: none; }
+    .form-alert li::before { content: '— '; opacity: 0.5; }
+
+    /* ── UPLOAD ZONE ── */
+    .upload-zone {
+        border: 2px dashed var(--border);
+        border-radius: 6px;
+        padding: 2rem 1.5rem;
+        text-align: center;
+        cursor: pointer;
+        transition: border-color 0.2s, background 0.2s;
+        position: relative;
+        background: var(--cream);
+    }
+
+    .upload-zone:hover,
+    .upload-zone.drag-over {
+        border-color: var(--accent);
+        background: #fff;
+    }
+
+    .upload-zone input[type="file"] {
+        position: absolute;
+        inset: 0;
+        opacity: 0;
+        width: 100%;
+        height: 100%;
+        cursor: pointer;
+    }
+
+    .upload-zone__icon { font-size: 2rem; line-height: 1; margin-bottom: 0.6rem; opacity: 0.5; }
+
+    .upload-zone__label { font-size: 0.88rem; font-weight: 500; color: var(--ink); }
+    .upload-zone__label span { color: var(--accent); text-decoration: underline; text-underline-offset: 2px; }
+    .upload-zone__sub { font-size: 0.78rem; color: var(--warm-mid); margin-top: 0.3rem; }
+
+    /* Preview strip */
+    .preview-strip {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.6rem;
+        margin-top: 1rem;
+    }
+
+    .preview-strip__item {
+        position: relative;
+        width: 80px;
+        height: 80px;
+        border-radius: 4px;
+        overflow: hidden;
+        border: 1px solid var(--border);
+        animation: popIn 0.2s ease both;
+    }
+
+    @keyframes popIn {
+        from { opacity: 0; transform: scale(0.85); }
+        to   { opacity: 1; transform: scale(1); }
+    }
+
+    .preview-strip__item img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .existing-images__label { font-size: 0.78rem; color: var(--warm-mid); margin-bottom: 0.5rem; }
+
+    /* ── ACTIONS ── */
+    .form-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        padding-top: 1.75rem;
+        border-top: 1px solid var(--border);
+        margin-top: 2rem;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.65rem 1.5rem;
+        border-radius: 4px;
+        transition: background 0.2s, color 0.2s, transform 0.15s;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #b83915; }
+    .btn-ghost { background: transparent; color: var(--warm-mid); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); color: var(--ink); }
+
+    @media (max-width: 580px) {
+        .form-card { padding: 1.5rem; }
+        .field-row.cols-2 { grid-template-columns: 1fr; }
+        .form-actions { flex-direction: column-reverse; }
+        .form-actions .btn { width: 100%; justify-content: center; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-page">
+
+    <a href="{% url 'product_list' %}" class="form-page__back">Back to Products</a>
+
+    <div class="form-page__header">
+        <h1>{% if product %}Edit Product{% else %}Add New Product{% endif %}</h1>
+        <p>
+            {% if product %}
+                Update the details for <em>{{ product.name }}</em>.
+            {% else %}
+                Fill in the details to list a new product in your store.
+            {% endif %}
+        </p>
+    </div>
+
+    <div class="form-card">
+
+        {% if form.non_field_errors %}
+            <div class="form-alert">
+                <ul>{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+            </div>
+        {% endif %}
+
+        <form method="post" enctype="multipart/form-data" novalidate>
+            {% csrf_token %}
+
+            <!-- BASIC INFORMATION -->
+            <div class="form-section">
+                <div class="form-section__title">Basic Information</div>
+
+                <div class="field-row cols-1">
+                    <div class="field">
+                        <label for="{{ form.name.id_for_label }}">
+                            Product Name <span class="req">*</span>
+                        </label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <ul class="field__errors">{% for e in form.name.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="field-row cols-1">
+                    <div class="field">
+                        <label for="{{ form.description.id_for_label }}">Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <ul class="field__errors">{% for e in form.description.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+
+            <!-- PRICING & CATEGORY -->
+            <div class="form-section">
+                <div class="form-section__title">Pricing &amp; Category</div>
+
+                <div class="field-row cols-2">
+                    <div class="field">
+                        <label for="{{ form.price.id_for_label }}">
+                            Price <span class="req">*</span>
+                        </label>
+                        {{ form.price }}
+                        {% if form.price.errors %}
+                            <ul class="field__errors">{% for e in form.price.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+
+                    {% if form.category %}
+                    <div class="field">
+                        <label for="{{ form.category.id_for_label }}">Category</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}
+                            <ul class="field__errors">{% for e in form.category.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- IMAGES -->
+            <div class="form-section">
+                <div class="form-section__title">Product Images</div>
+
+                {% if product and product.images.all %}
+                    <p class="existing-images__label">Current images:</p>
+                    <div class="preview-strip" style="margin-bottom: 1rem;">
+                        {% for img in product.images.all %}
+                            <div class="preview-strip__item">
+                                <img src="{{ img.image.url }}" alt="{{ product.name }}">
+                            </div>
+                        {% endfor %}
+                    </div>
+                    <p class="field__help" style="margin-bottom: 0.85rem;">
+                        Upload new images below to replace existing ones.
+                    </p>
+                {% endif %}
+
+                <div class="upload-zone" id="uploadZone">
+                    <input type="file" name="images" multiple accept="image/*" id="imageInput">
+                    <div class="upload-zone__icon">🖼️</div>
+                    <p class="upload-zone__label"><span>Click to upload</span> or drag &amp; drop</p>
+                    <p class="upload-zone__sub">JPG, PNG, WEBP — up to 5 MB each</p>
+                </div>
+
+                <div class="preview-strip" id="previewStrip"></div>
+            </div>
+
+            <!-- FALLBACK: any other form fields not handled above -->
+            {% for field in form %}
+                {% if field.name not in 'name,description,price,category' %}
+                    {% if field.is_hidden %}
+                        {{ field }}
+                    {% else %}
+                        <div class="field-row cols-1" style="margin-bottom:1.25rem;">
+                            <div class="field">
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}{% if field.field.required %} <span class="req">*</span>{% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}<span class="field__help">{{ field.help_text }}</span>{% endif %}
+                                {% if field.errors %}
+                                    <ul class="field__errors">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                                {% endif %}
+                            </div>
+                        </div>
+                    {% endif %}
+                {% endif %}
+            {% endfor %}
+
+            <div class="form-actions">
+                <a href="{% url 'product_list' %}" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    {% if product %}Save Changes{% else %}Add Product{% endif %}
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    const zone  = document.getElementById('uploadZone');
+    const input = document.getElementById('imageInput');
+    const strip = document.getElementById('previewStrip');
+
+    ['dragenter', 'dragover'].forEach(e =>
+        zone.addEventListener(e, ev => { ev.preventDefault(); zone.classList.add('drag-over'); })
+    );
+    ['dragleave', 'drop'].forEach(e =>
+        zone.addEventListener(e, ev => { ev.preventDefault(); zone.classList.remove('drag-over'); })
+    );
+
+    zone.addEventListener('drop', e => {
+        input.files = e.dataTransfer.files;
+        renderPreviews(e.dataTransfer.files);
+    });
+
+    input.addEventListener('change', () => renderPreviews(input.files));
+
+    function renderPreviews(files) {
+        strip.innerHTML = '';
+        Array.from(files).forEach(file => {
+            if (!file.type.startsWith('image/')) return;
+            const reader = new FileReader();
+            reader.onload = ev => {
+                const item = document.createElement('div');
+                item.className = 'preview-strip__item';
+                item.innerHTML = `<img src="${ev.target.result}" alt="${file.name}">`;
+                strip.appendChild(item);
+            };
+            reader.readAsDataURL(file);
+        });
+    }
+</script>
+{% endblock %}

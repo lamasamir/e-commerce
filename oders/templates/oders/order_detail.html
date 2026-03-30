@@ -1,0 +1,384 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Order #{{ order.id }} — ShopMe{% endblock %}
+
+{% block extra_head %}
+<style>
+    .detail-page {
+        max-width: 720px;
+        margin: 0 auto;
+    }
+
+    /* ── BACK ── */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        text-decoration: none;
+        margin-bottom: 2rem;
+        transition: color 0.2s;
+    }
+
+    .back-link:hover { color: var(--ink); }
+    .back-link::before { content: '←'; font-size: 1rem; letter-spacing: 0; }
+
+    /* ── PAGE HEADER ── */
+    .detail-header {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+        flex-wrap: wrap;
+        animation: fadeUp 0.35s ease both;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .detail-header__id {
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--accent);
+        margin-bottom: 0.3rem;
+    }
+
+    .detail-header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(1.5rem, 3vw, 2rem);
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.2;
+    }
+
+    /* ── STATUS BADGE ── */
+    .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        padding: 0.35rem 0.85rem;
+        border-radius: 20px;
+        white-space: nowrap;
+        flex-shrink: 0;
+    }
+
+    .badge::before {
+        content: '';
+        width: 6px; height: 6px;
+        border-radius: 50%;
+        background: currentColor;
+        opacity: 0.7;
+    }
+
+    .badge-pending   { background: #FEF3C7; color: #92400E; }
+    .badge-confirmed { background: #D1FAE5; color: #065F46; }
+    .badge-shipped   { background: #DBEAFE; color: #1E40AF; }
+    .badge-delivered { background: #E0E7FF; color: #3730A3; }
+    .badge-cancelled { background: #FEE2E2; color: #991B1B; }
+    .badge-default   { background: var(--cream); color: var(--warm-mid); }
+
+    /* ── CARDS ── */
+    .card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        margin-bottom: 1.5rem;
+        animation: fadeUp 0.4s ease both;
+    }
+
+    .card:nth-child(2) { animation-delay: 0.05s; }
+    .card:nth-child(3) { animation-delay: 0.10s; }
+
+    .card__header {
+        padding: 0.9rem 1.5rem;
+        background: var(--cream);
+        border-bottom: 1px solid var(--border);
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+    }
+
+    /* ── INFO GRID ── */
+    .info-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0;
+    }
+
+    .info-cell {
+        padding: 1.1rem 1.5rem;
+        border-bottom: 1px solid var(--border);
+        border-right: 1px solid var(--border);
+    }
+
+    .info-cell:nth-child(even) { border-right: none; }
+    .info-cell:nth-last-child(-n+2) { border-bottom: none; }
+
+    /* for odd total cells */
+    .info-cell.full-width {
+        grid-column: 1 / -1;
+        border-right: none;
+    }
+
+    .info-cell__label {
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        margin-bottom: 0.35rem;
+    }
+
+    .info-cell__value {
+        font-size: 0.95rem;
+        color: var(--ink);
+        font-weight: 400;
+    }
+
+    .info-cell__value.highlight {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.1rem;
+        font-weight: 700;
+    }
+
+    /* ── PAYMENT BADGE ── */
+    .pay-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        padding: 0.3rem 0.8rem;
+        border-radius: 4px;
+        white-space: nowrap;
+        letter-spacing: 0.02em;
+    }
+
+    .pay-cash          { background: #D1FAE5; color: #065F46; }
+    .pay-card          { background: #DBEAFE; color: #1E40AF; }
+    .pay-esewa         { background: #D1FAE5; color: #166534; }
+    .pay-khalti        { background: #EDE9FE; color: #5B21B6; }
+    .pay-bank_transfer { background: #FEF3C7; color: #92400E; }
+    .pay-default       { background: var(--cream); color: var(--warm-mid); }
+
+    /* ── ORDER ITEMS TABLE ── */
+    .data-table {
+        width: 100%;
+        border-collapse: collapse;
+    }
+
+    .data-table thead {
+        background: var(--cream);
+        border-bottom: 1px solid var(--border);
+    }
+
+    .data-table th {
+        font-size: 0.72rem;
+        font-weight: 500;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        padding: 0.85rem 1.25rem;
+        text-align: left;
+    }
+
+    .data-table th:last-child,
+    .data-table td:last-child { text-align: right; }
+
+    .data-table td {
+        font-size: 0.9rem;
+        color: var(--ink);
+        padding: 1rem 1.25rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: middle;
+    }
+
+    .data-table tbody tr:last-child td { border-bottom: none; }
+
+    /* ── TOTAL ROW ── */
+    .total-row {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 1.5rem;
+        padding: 1.1rem 1.5rem;
+        background: var(--cream);
+        border-top: 1px solid var(--border);
+    }
+
+    .total-row__label {
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+    }
+
+    .total-row__value {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.35rem;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    /* ── ACTIONS ── */
+    .page-actions {
+        display: flex;
+        gap: 0.75rem;
+        justify-content: flex-end;
+        margin-top: 0.5rem;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.65rem 1.4rem;
+        border-radius: 4px;
+        transition: background 0.2s, color 0.2s, transform 0.15s;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-ghost { background: transparent; color: var(--warm-mid); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); color: var(--ink); }
+
+    /* Responsive */
+    @media (max-width: 540px) {
+        .info-grid { grid-template-columns: 1fr; }
+        .info-cell { border-right: none !important; }
+        .info-cell:last-child { border-bottom: none; }
+        .info-cell:nth-last-child(-n+2) { border-bottom: 1px solid var(--border); }
+        .info-cell:last-child { border-bottom: none !important; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="detail-page">
+
+    <a href="{% url 'order_list' %}" class="back-link">Back to Orders</a>
+
+    <div class="detail-header">
+        <div>
+            <p class="detail-header__id">Order #{{ order.order_number }}</p>
+            <h1>{{ order.customer_name }}</h1>
+        </div>
+        {% with s=order.status|lower %}
+        <span class="badge
+            {% if s == 'pending' %}badge-pending
+            {% elif s == 'confirmed' %}badge-confirmed
+            {% elif s == 'shipped' %}badge-shipped
+            {% elif s == 'delivered' %}badge-delivered
+            {% elif s == 'cancelled' %}badge-cancelled
+            {% else %}badge-default{% endif %}">
+            {{ order.status|default:"Pending" }}
+        </span>
+        {% endwith %}
+    </div>
+
+    <!-- Order Info -->
+    <div class="card">
+        <div class="card__header">Order Information</div>
+        <div class="info-grid">
+
+            <div class="info-cell">
+                <p class="info-cell__label">Customer</p>
+                <p class="info-cell__value">{{ order.customer_name }}</p>
+            </div>
+
+            <div class="info-cell">
+                <p class="info-cell__label">Order Date</p>
+                <p class="info-cell__value">{{ order.created_at|date:"F j, Y" }}</p>
+            </div>
+
+            <div class="info-cell full-width">
+                <p class="info-cell__label">Payment Method</p>
+                <p class="info-cell__value" style="margin-top:0.25rem;">
+                    {% with pm=order.payment_method|lower %}
+                    <span class="pay-badge
+                        {% if pm == 'cash' %}pay-cash
+                        {% elif pm == 'card' %}pay-card
+                        {% elif pm == 'esewa' %}pay-esewa
+                        {% elif pm == 'khalti' %}pay-khalti
+                        {% elif pm == 'bank_transfer' %}pay-bank_transfer
+                        {% else %}pay-default{% endif %}">
+                        {% if pm == 'cash' %}💵
+                        {% elif pm == 'card' %}💳
+                        {% elif pm == 'esewa' %}📱
+                        {% elif pm == 'khalti' %}🟣
+                        {% elif pm == 'bank_transfer' %}🏦
+                        {% endif %}
+                        {{ order.payment_method|default:"Not specified" }}
+                    </span>
+                    {% endwith %}
+                </p>
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Line Items -->
+    {% if items %}
+    <div class="card">
+        <div class="card__header">Items</div>
+        <table class="data-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Qty</th>
+                    <th>Unit Price</th>
+                    <th>Total</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in items %}
+                <tr>
+                    <td>{{ item.product.name }}</td>
+                    <td>{{ item.quantity }}</td>
+                    <td>Rs {{ item.price }}</td>
+                    <td>Rs {{ item.get_total_price }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div class="total-row">
+            <span class="total-row__label">Grand Total</span>
+            <span class="total-row__value">Rs {{ total }}</span>
+        </div>
+    </div>
+    {% else %}
+        <p>No items found for this order.</p>
+    {% endif %}
+
+    <div class="page-actions">
+        <a href="{% url 'order_list' %}" class="btn btn-ghost">← Back to Orders</a>
+    </div>
+
+</div>
+{% endblock %}

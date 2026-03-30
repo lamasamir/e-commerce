@@ -1,0 +1,251 @@
+{% extends 'base.html' %}
+{% block title %}Register — ShopMe{% endblock %}
+
+{% block extra_head %}
+<style>
+    .auth-page {
+        max-width: 460px;
+        margin: 2rem auto 0;
+    }
+
+    .auth-page__header {
+        text-align: center;
+        margin-bottom: 2rem;
+    }
+
+    .auth-page__header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: 2rem;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.2;
+    }
+
+    .auth-page__header p {
+        margin-top: 0.5rem;
+        font-size: 0.88rem;
+        color: var(--warm-mid);
+    }
+
+    /* ── CARD ── */
+    .auth-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        animation: fadeUp 0.35s ease both;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .auth-card__top {
+        height: 5px;
+        background: linear-gradient(90deg, var(--accent), #e8622a);
+    }
+
+    .auth-card__body {
+        padding: 2rem 2rem 0.5rem;
+    }
+
+    /* ── SECTIONS ── */
+    .form-section { margin-bottom: 1.75rem; }
+
+    .form-section__title {
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    /* ── FIELDS ── */
+    .field-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        margin-bottom: 1rem;
+    }
+
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        margin-bottom: 1rem;
+    }
+
+    .field:last-child { margin-bottom: 0; }
+
+    .field label {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--ink);
+        letter-spacing: 0.02em;
+    }
+
+    .field label .req { color: var(--accent); margin-left: 2px; }
+
+    .field input,
+    .field select,
+    .field textarea {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.92rem;
+        color: var(--ink);
+        background: var(--cream);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 0.7rem 0.9rem;
+        outline: none;
+        width: 100%;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        appearance: none;
+    }
+
+    .field input:focus,
+    .field select:focus,
+    .field textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(200, 66, 26, 0.1);
+        background: #fff;
+    }
+
+    .field textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+    .field__errors {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .field__errors li { font-size: 0.8rem; color: #b83915; }
+    .field__help { font-size: 0.77rem; color: var(--warm-mid); line-height: 1.5; }
+
+    .form-alert {
+        background: #FEF2EE;
+        border: 1px solid #E8C4B8;
+        border-left: 3px solid var(--accent);
+        border-radius: 0 4px 4px 0;
+        padding: 0.8rem 1rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.85rem;
+        color: #7a2a14;
+    }
+
+    .form-alert ul { list-style: none; }
+    .form-alert li::before { content: '— '; opacity: 0.5; }
+
+    /* ── SUBMIT ── */
+    .auth-card__footer {
+        padding: 0.5rem 2rem 2rem;
+    }
+
+    .btn-submit {
+        width: 100%;
+        justify-content: center;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        background: var(--accent);
+        color: #fff;
+        border: none;
+        border-radius: 4px;
+        padding: 0.85rem 1.5rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        transition: background 0.2s, transform 0.15s;
+        margin-top: 1.25rem;
+    }
+
+    .btn-submit:hover { background: #b83915; }
+    .btn-submit:active { transform: scale(0.98); }
+
+    /* ── LINKS ── */
+    .auth-links {
+        text-align: center;
+        margin-top: 1.5rem;
+        font-size: 0.85rem;
+        color: var(--warm-mid);
+    }
+
+    .auth-links a {
+        color: var(--accent);
+        text-decoration: none;
+        font-weight: 500;
+        transition: color 0.2s;
+    }
+
+    .auth-links a:hover { color: #b83915; text-decoration: underline; text-underline-offset: 2px; }
+
+    @media (max-width: 500px) {
+        .auth-card__body { padding: 1.5rem 1.25rem 0.5rem; }
+        .auth-card__footer { padding: 0.5rem 1.25rem 1.5rem; }
+        .field-row { grid-template-columns: 1fr; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="auth-page">
+
+    <div class="auth-page__header">
+        <h1>Create account</h1>
+        <p>Join ShopMe — it's free</p>
+    </div>
+
+    <div class="auth-card">
+        <div class="auth-card__top"></div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="auth-card__body">
+
+                {% if form.non_field_errors %}
+                    <div class="form-alert">
+                        <ul>{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                    </div>
+                {% endif %}
+
+                {% for field in form %}
+                    {% if field.is_hidden %}
+                        {{ field }}
+                    {% else %}
+                        <div class="field">
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}{% if field.field.required %} <span class="req">*</span>{% endif %}
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}
+                                <span class="field__help">{{ field.help_text }}</span>
+                            {% endif %}
+                            {% if field.errors %}
+                                <ul class="field__errors">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+            </div>
+
+            <div class="auth-card__footer">
+                <button type="submit" class="btn-submit">Create Account</button>
+            </div>
+
+        </form>
+    </div>
+
+    <div class="auth-links">
+        Already have an account? <a href="{% url 'login' %}">Sign in</a>
+    </div>
+
+</div>
+{% endblock %}

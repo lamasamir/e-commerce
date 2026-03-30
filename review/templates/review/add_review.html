@@ -1,0 +1,496 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Write a Review — {{ product.name }} | ShopMe{% endblock %}
+
+{% block extra_head %}
+<style>
+    .form-page {
+        max-width: 620px;
+        margin: 0 auto;
+    }
+
+    /* ── BACK LINK ── */
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        text-decoration: none;
+        margin-bottom: 2rem;
+        transition: color 0.2s;
+    }
+
+    .back-link:hover { color: var(--ink); }
+    .back-link::before { content: '←'; font-size: 1rem; letter-spacing: 0; }
+
+    /* ── PRODUCT STRIP ── */
+    .product-strip {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        padding: 1rem 1.25rem;
+        background: var(--cream);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        margin-bottom: 2rem;
+        animation: fadeUp 0.3s ease both;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .product-strip__img {
+        width: 60px;
+        height: 60px;
+        border-radius: 6px;
+        object-fit: cover;
+        border: 1px solid var(--border);
+        flex-shrink: 0;
+        background: #fff;
+    }
+
+    .product-strip__placeholder {
+        width: 60px;
+        height: 60px;
+        border-radius: 6px;
+        background: #fff;
+        border: 1px solid var(--border);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+        flex-shrink: 0;
+    }
+
+    .product-strip__label {
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        margin-bottom: 0.15rem;
+    }
+
+    .product-strip__name {
+        font-family: 'Playfair Display', serif;
+        font-size: 1rem;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.3;
+    }
+
+    .product-strip__price {
+        font-size: 0.84rem;
+        color: var(--accent);
+        font-weight: 500;
+        margin-top: 0.1rem;
+    }
+
+    /* ── PAGE HEADER ── */
+    .form-page__header {
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .form-page__header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(1.75rem, 3.5vw, 2.4rem);
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--ink);
+    }
+
+    .form-page__header p {
+        margin-top: 0.4rem;
+        font-size: 0.88rem;
+        color: var(--warm-mid);
+    }
+
+    /* ── FORM CARD ── */
+    .form-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        animation: fadeUp 0.35s ease 0.08s both;
+    }
+
+    .form-card__top {
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent), #e8622a);
+    }
+
+    .form-card__body { padding: 2rem; }
+
+    /* ── SECTIONS ── */
+    .form-section { margin-bottom: 2rem; }
+    .form-section:last-of-type { margin-bottom: 0; }
+
+    .form-section__title {
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        margin-bottom: 1rem;
+        padding-bottom: 0.55rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    /* ── STAR PICKER ── */
+    .star-picker-wrap { display: flex; flex-direction: column; gap: 0.5rem; }
+
+    .star-picker {
+        display: flex;
+        flex-direction: row-reverse;
+        justify-content: flex-end;
+        gap: 0.2rem;
+    }
+
+    .star-picker input[type="radio"] { display: none; }
+
+    .star-picker label {
+        font-size: 2.4rem;
+        color: var(--border);
+        cursor: pointer;
+        line-height: 1;
+        transition: color 0.12s, transform 0.12s;
+        user-select: none;
+    }
+
+    /* CSS-only: hover fills current star and all to its right (reversed flex) */
+    .star-picker label:hover,
+    .star-picker label:hover ~ label,
+    .star-picker input[type="radio"]:checked ~ label {
+        color: #F59E0B;
+    }
+
+    .star-picker label:hover { transform: scale(1.18); }
+
+    .star-hint {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--warm-mid);
+        min-height: 1.3em;
+        transition: color 0.15s;
+    }
+
+    .star-error {
+        font-size: 0.8rem;
+        color: #b83915;
+        margin-top: 0.25rem;
+    }
+
+    /* ── FIELDS ── */
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .field:last-of-type { margin-bottom: 0; }
+
+    .field label {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--ink);
+        letter-spacing: 0.02em;
+    }
+
+    .field label .req { color: var(--accent); margin-left: 2px; }
+
+    .field input,
+    .field textarea {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.92rem;
+        color: var(--ink);
+        background: var(--cream);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 0.65rem 0.85rem;
+        outline: none;
+        width: 100%;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        appearance: none;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(200, 66, 26, 0.1);
+        background: #fff;
+    }
+
+    .field textarea {
+        resize: vertical;
+        min-height: 130px;
+        line-height: 1.7;
+    }
+
+    .field__errors {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .field__errors li { font-size: 0.8rem; color: #b83915; }
+    .field__help { font-size: 0.78rem; color: var(--warm-mid); }
+
+    /* Char counter */
+    .char-row {
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .char-counter {
+        font-size: 0.75rem;
+        color: var(--border);
+        transition: color 0.2s;
+    }
+
+    .char-counter.active { color: var(--warm-mid); }
+    .char-counter.warn   { color: #F59E0B; }
+
+    /* ── NON-FIELD ERRORS ── */
+    .form-alert {
+        background: #FEF2EE;
+        border: 1px solid #E8C4B8;
+        border-left: 3px solid var(--accent);
+        border-radius: 0 4px 4px 0;
+        padding: 0.85rem 1.1rem;
+        margin-bottom: 1.75rem;
+        font-size: 0.86rem;
+        color: #7a2a14;
+    }
+
+    .form-alert ul { list-style: none; }
+    .form-alert li::before { content: '— '; opacity: 0.5; }
+
+    /* ── ACTIONS ── */
+    .form-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        padding: 1.25rem 2rem 1.5rem;
+        border-top: 1px solid var(--border);
+        background: var(--cream);
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.65rem 1.5rem;
+        border-radius: 4px;
+        transition: background 0.2s, color 0.2s, transform 0.15s;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #b83915; }
+    .btn-ghost { background: transparent; color: var(--warm-mid); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); color: var(--ink); }
+
+    @media (max-width: 540px) {
+        .form-card__body { padding: 1.5rem; }
+        .form-actions { flex-direction: column-reverse; padding: 1.25rem; }
+        .form-actions .btn { width: 100%; justify-content: center; }
+        .star-picker label { font-size: 2rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="form-page">
+
+    <a href="{% url 'product_detail' pk=product.id %}" class="back-link">
+        Back to {{ product.name }}
+    </a>
+
+    <!-- Which product we're reviewing -->
+    <div class="product-strip">
+        {% if product.images.first %}
+            <img class="product-strip__img"
+                 src="{{ product.images.first.image.url }}"
+                 alt="{{ product.name }}">
+        {% else %}
+            <div class="product-strip__placeholder">🛍️</div>
+        {% endif %}
+        <div>
+            <p class="product-strip__label">Reviewing</p>
+            <p class="product-strip__name">{{ product.name }}</p>
+            <p class="product-strip__price">Rs {{ product.price }}</p>
+        </div>
+    </div>
+
+    <div class="form-page__header">
+        <h1>Write a Review</h1>
+        <p>Help fellow shoppers by sharing your honest experience.</p>
+    </div>
+
+    <div class="form-card">
+        <div class="form-card__top"></div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-card__body">
+
+                {% if form.non_field_errors %}
+                    <div class="form-alert">
+                        <ul>{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                    </div>
+                {% endif %}
+
+                <!-- ── RATING ── -->
+                <div class="form-section">
+                    <p class="form-section__title">Your Rating <span style="color:var(--accent)">*</span></p>
+                    <div class="star-picker-wrap">
+                        <div class="star-picker">
+                            <input type="radio" name="rating" id="s5" value="5" {% if form.rating.value == '5' %}checked{% endif %} required>
+                            <label for="s5" title="5 — Excellent">★</label>
+
+                            <input type="radio" name="rating" id="s4" value="4" {% if form.rating.value == '4' %}checked{% endif %}>
+                            <label for="s4" title="4 — Very Good">★</label>
+
+                            <input type="radio" name="rating" id="s3" value="3" {% if form.rating.value == '3' %}checked{% endif %}>
+                            <label for="s3" title="3 — Good">★</label>
+
+                            <input type="radio" name="rating" id="s2" value="2" {% if form.rating.value == '2' %}checked{% endif %}>
+                            <label for="s2" title="2 — Fair">★</label>
+
+                            <input type="radio" name="rating" id="s1" value="1" {% if form.rating.value == '1' %}checked{% endif %}>
+                            <label for="s1" title="1 — Poor">★</label>
+                        </div>
+                        <p class="star-hint" id="starHint">Click a star to rate</p>
+                        {% if form.rating.errors %}
+                            <p class="star-error">{% for e in form.rating.errors %}{{ e }}{% endfor %}</p>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <!-- ── REVIEW TEXT ── -->
+                <div class="form-section">
+                    <p class="form-section__title">Your Review</p>
+
+                    {% if form.title %}
+                    <div class="field">
+                        <label for="{{ form.title.id_for_label }}">Review Title</label>
+                        {{ form.title }}
+                        {% if form.title.errors %}
+                            <ul class="field__errors">{% for e in form.title.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+
+                    {% if form.body %}
+                    <div class="field">
+                        <label for="{{ form.body.id_for_label }}">
+                            Your Experience <span class="req">*</span>
+                        </label>
+                        {{ form.body }}
+                        <div class="char-row">
+                            <span class="char-counter" id="charCounter">0 / 1000</span>
+                        </div>
+                        {% if form.body.errors %}
+                            <ul class="field__errors">{% for e in form.body.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                        {% endif %}
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- ── ANY OTHER FORM FIELDS ── -->
+                {% for field in form %}
+                    {% if field.name not in 'rating,title,body' %}
+                        {% if field.is_hidden %}
+                            {{ field }}
+                        {% else %}
+                            <div class="field">
+                                <label for="{{ field.id_for_label }}">
+                                    {{ field.label }}{% if field.field.required %} <span class="req">*</span>{% endif %}
+                                </label>
+                                {{ field }}
+                                {% if field.help_text %}<span class="field__help">{{ field.help_text }}</span>{% endif %}
+                                {% if field.errors %}
+                                    <ul class="field__errors">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                                {% endif %}
+                            </div>
+                        {% endif %}
+                    {% endif %}
+                {% endfor %}
+
+            </div><!-- /form-card__body -->
+
+            <div class="form-actions">
+                <a href="{% url 'product_detail' pk=product.id %}" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary">Submit Review</button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    // ── Star rating labels
+    const hints = {
+        '1': '😞 Poor — not what I expected',
+        '2': '😐 Fair — has some issues',
+        '3': '🙂 Good — decent product',
+        '4': '😊 Very good — happy with it',
+        '5': '🤩 Excellent — highly recommend!'
+    };
+
+    const hintEl = document.getElementById('starHint');
+    const radios  = document.querySelectorAll('.star-picker input[type="radio"]');
+
+    function updateHint() {
+        const checked = document.querySelector('.star-picker input[type="radio"]:checked');
+        if (checked) {
+            hintEl.textContent = hints[checked.value];
+            hintEl.style.color = 'var(--ink)';
+        } else {
+            hintEl.textContent = 'Click a star to rate';
+            hintEl.style.color = 'var(--warm-mid)';
+        }
+    }
+
+    radios.forEach(r => r.addEventListener('change', updateHint));
+    updateHint();
+
+    // ── Char counter
+    const bodyEl  = document.querySelector('[name="body"]');
+    const counter = document.getElementById('charCounter');
+    const MAX = 1000;
+
+    if (bodyEl && counter) {
+        function updateCounter() {
+            const len = bodyEl.value.length;
+            counter.textContent = `${len} / ${MAX}`;
+            counter.className = 'char-counter' + (len > MAX ? ' warn' : len > 0 ? ' active' : '');
+        }
+        bodyEl.addEventListener('input', updateCounter);
+        updateCounter();
+    }
+</script>
+{% endblock %}

@@ -1,0 +1,401 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Complete Payment — ShopMe{% endblock %}
+
+{% block extra_head %}
+<style>
+    .payment-page {
+        max-width: 640px;
+        margin: 0 auto;
+    }
+
+    .payment-page__back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        text-decoration: none;
+        margin-bottom: 2rem;
+        transition: color 0.2s;
+    }
+
+    .payment-page__back:hover { color: var(--ink); }
+    .payment-page__back::before { content: '←'; font-size: 1rem; letter-spacing: 0; }
+
+    /* ── HEADER ── */
+    .payment-page__header {
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .payment-page__header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--ink);
+    }
+
+    .payment-page__header p {
+        margin-top: 0.4rem;
+        font-size: 0.88rem;
+        color: var(--warm-mid);
+    }
+
+    /* ── ORDER SUMMARY CARD ── */
+    .summary-card {
+        background: var(--cream);
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        padding: 1.5rem;
+        margin-bottom: 1.5rem;
+        animation: fadeUp 0.3s ease both;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(10px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .summary-card__title {
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        margin-bottom: 1rem;
+    }
+
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        font-size: 0.9rem;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .summary-row:last-child { border-bottom: none; }
+
+    .summary-row__label { color: var(--warm-mid); }
+    .summary-row__value { font-weight: 500; color: var(--ink); }
+
+    .summary-row.total .summary-row__label {
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+    }
+
+    .summary-row.total .summary-row__value {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.4rem;
+        font-weight: 700;
+        color: var(--ink);
+    }
+
+    /* ── PAYMENT FORM CARD ── */
+    .form-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        animation: fadeUp 0.35s ease 0.05s both;
+    }
+
+    .form-card__top {
+        height: 4px;
+        background: linear-gradient(90deg, var(--accent), #e8622a);
+    }
+
+    .form-card__body { padding: 2rem; }
+
+    .form-section__title {
+        font-size: 0.7rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.6rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    /* ── PAYMENT METHOD DISPLAY ── */
+    .method-display {
+        display: flex;
+        align-items: center;
+        gap: 0.85rem;
+        padding: 1rem 1.1rem;
+        background: var(--cream);
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        margin-bottom: 1.5rem;
+    }
+
+    .method-display__icon { font-size: 1.6rem; line-height: 1; }
+
+    .method-display__info strong {
+        display: block;
+        font-size: 0.92rem;
+        font-weight: 600;
+        color: var(--ink);
+    }
+
+    .method-display__info span {
+        font-size: 0.78rem;
+        color: var(--warm-mid);
+    }
+
+    .method-display__lock {
+        margin-left: auto;
+        font-size: 0.75rem;
+        color: var(--warm-mid);
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+    }
+
+    /* ── FIELDS ── */
+    .field {
+        display: flex;
+        flex-direction: column;
+        gap: 0.45rem;
+        margin-bottom: 1.25rem;
+    }
+
+    .field:last-of-type { margin-bottom: 0; }
+
+    .field label {
+        font-size: 0.82rem;
+        font-weight: 500;
+        color: var(--ink);
+        letter-spacing: 0.02em;
+    }
+
+    .field label .req { color: var(--accent); margin-left: 2px; }
+
+    .field input,
+    .field select {
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.92rem;
+        color: var(--ink);
+        background: var(--cream);
+        border: 1px solid var(--border);
+        border-radius: 4px;
+        padding: 0.65rem 0.85rem;
+        outline: none;
+        width: 100%;
+        transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+        appearance: none;
+    }
+
+    .field input:focus,
+    .field select:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 3px rgba(200, 66, 26, 0.1);
+        background: #fff;
+    }
+
+    .field__help { font-size: 0.78rem; color: var(--warm-mid); }
+
+    .field__errors {
+        list-style: none;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+    }
+
+    .field__errors li { font-size: 0.8rem; color: #b83915; }
+
+    .form-alert {
+        background: #FEF2EE;
+        border: 1px solid #E8C4B8;
+        border-left: 3px solid var(--accent);
+        border-radius: 0 4px 4px 0;
+        padding: 0.85rem 1.1rem;
+        margin-bottom: 1.5rem;
+        font-size: 0.86rem;
+        color: #7a2a14;
+    }
+
+    .form-alert ul { list-style: none; }
+    .form-alert li::before { content: '— '; opacity: 0.5; }
+
+    /* ── SECURE NOTE ── */
+    .secure-note {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-size: 0.75rem;
+        color: var(--warm-mid);
+        margin-top: 1rem;
+        justify-content: center;
+    }
+
+    /* ── ACTIONS ── */
+    .form-actions {
+        display: flex;
+        align-items: center;
+        justify-content: flex-end;
+        gap: 0.75rem;
+        padding: 1.5rem 2rem;
+        border-top: 1px solid var(--border);
+        background: var(--cream);
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.65rem 1.5rem;
+        border-radius: 4px;
+        transition: background 0.2s, color 0.2s, transform 0.15s;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #b83915; }
+    .btn-ghost { background: transparent; color: var(--warm-mid); border: 1px solid var(--border); }
+    .btn-ghost:hover { background: var(--border); color: var(--ink); }
+
+    @media (max-width: 540px) {
+        .form-card__body { padding: 1.5rem; }
+        .form-actions { flex-direction: column-reverse; padding: 1.25rem; }
+        .form-actions .btn { width: 100%; justify-content: center; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="payment-page">
+
+    <a href="{% url 'order_detail' order.id %}" class="payment-page__back">Back to Order</a>
+
+    <div class="payment-page__header">
+        <h1>Complete Payment</h1>
+        <p>Order #{{ order.id }} · {{ product.name }}</p>
+    </div>
+
+    <!-- Order Summary -->
+    <div class="summary-card">
+        <p class="summary-card__title">Order Summary</p>
+
+        <div class="summary-row">
+            <span class="summary-row__label">Product</span>
+            <span class="summary-row__value">{{ product.name }}</span>
+        </div>
+
+        <div class="summary-row">
+            <span class="summary-row__label">Order ID</span>
+            <span class="summary-row__value">#{{ order.id }}</span>
+        </div>
+
+        <div class="summary-row">
+            <span class="summary-row__label">Payment Method</span>
+            <span class="summary-row__value">
+                {% with pm=order.payment_method|lower %}
+                    {% if pm == 'card' %}💳
+                    {% elif pm == 'esewa' %}📱
+                    {% elif pm == 'khalti' %}🟣
+                    {% elif pm == 'bank_transfer' %}🏦
+                    {% endif %}
+                    {{ order.payment_method }}
+                {% endwith %}
+            </span>
+        </div>
+
+        <div class="summary-row total">
+            <span class="summary-row__label">Amount Due</span>
+            <span class="summary-row__value">Rs {{ order.total_amount }}</span>
+        </div>
+    </div>
+
+    <!-- Payment Form -->
+    <div class="form-card">
+        <div class="form-card__top"></div>
+
+        <form method="post" novalidate>
+            {% csrf_token %}
+
+            <div class="form-card__body">
+
+                {% if form.non_field_errors %}
+                    <div class="form-alert">
+                        <ul>{% for e in form.non_field_errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                    </div>
+                {% endif %}
+
+                <p class="form-section__title">Payment Details</p>
+
+                <!-- Method-specific icon display -->
+                <div class="method-display">
+                    {% with pm=order.payment_method|lower %}
+                        <span class="method-display__icon">
+                            {% if pm == 'card' %}💳
+                            {% elif pm == 'esewa' %}📱
+                            {% elif pm == 'khalti' %}🟣
+                            {% elif pm == 'bank_transfer' %}🏦
+                            {% else %}💰{% endif %}
+                        </span>
+                        <div class="method-display__info">
+                            <strong>{{ order.payment_method }}</strong>
+                            <span>
+                                {% if pm == 'card' %}Enter your card details below
+                                {% elif pm == 'esewa' %}Pay via eSewa digital wallet
+                                {% elif pm == 'khalti' %}Pay via Khalti digital wallet
+                                {% elif pm == 'bank_transfer' %}Transfer to our bank account
+                                {% else %}Complete your payment{% endif %}
+                            </span>
+                        </div>
+                    {% endwith %}
+                    <span class="method-display__lock">🔒 Secure</span>
+                </div>
+
+                <!-- Render form fields individually -->
+                {% for field in form %}
+                    {% if field.is_hidden %}
+                        {{ field }}
+                    {% else %}
+                        <div class="field">
+                            <label for="{{ field.id_for_label }}">
+                                {{ field.label }}{% if field.field.required %} <span class="req">*</span>{% endif %}
+                            </label>
+                            {{ field }}
+                            {% if field.help_text %}<span class="field__help">{{ field.help_text }}</span>{% endif %}
+                            {% if field.errors %}
+                                <ul class="field__errors">{% for e in field.errors %}<li>{{ e }}</li>{% endfor %}</ul>
+                            {% endif %}
+                        </div>
+                    {% endif %}
+                {% endfor %}
+
+                <p class="secure-note">🔒 Your payment is encrypted and secure</p>
+
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'order_detail' order.id %}" class="btn btn-ghost">Cancel</a>
+                <button type="submit" class="btn btn-primary">
+                    Pay Rs {{ order.total_amount }}
+                </button>
+            </div>
+
+        </form>
+    </div>
+
+</div>
+{% endblock %}

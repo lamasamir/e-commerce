@@ -1,0 +1,451 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Products — ShopMe{% endblock %}
+
+{% block extra_head %}
+<style>
+    /* ── PAGE HEADER ── */
+    .page-header {
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        margin-bottom: 3rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .page-header-left h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(2rem, 4vw, 3rem);
+        font-weight: 700;
+        line-height: 1.1;
+        color: var(--ink);
+    }
+
+    .page-header-left p {
+        font-size: 0.88rem;
+        color: var(--warm-mid);
+        margin-top: 0.4rem;
+        letter-spacing: 0.03em;
+    }
+
+    /* ── CATEGORY FILTER BAR ── */
+    .filter-bar {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-bottom: 2rem;
+        flex-wrap: wrap;
+    }
+
+    .filter-bar__label {
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+        flex-shrink: 0;
+    }
+
+    .filter-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-size: 0.8rem;
+        font-weight: 500;
+        text-decoration: none;
+        padding: 0.35rem 0.85rem;
+        border-radius: 20px;
+        border: 1.5px solid var(--border);
+        color: var(--warm-mid);
+        background: #fff;
+        transition: border-color 0.2s, color 0.2s, background 0.2s;
+        white-space: nowrap;
+    }
+
+    .filter-pill:hover {
+        border-color: var(--accent);
+        color: var(--ink);
+    }
+
+    .filter-pill.active {
+        background: var(--ink);
+        border-color: var(--ink);
+        color: var(--cream);
+    }
+
+    .filter-pill.active .pill-remove {
+        opacity: 0.6;
+        font-size: 0.7rem;
+        transition: opacity 0.15s;
+    }
+
+    .filter-pill.active:hover .pill-remove { opacity: 1; }
+
+    /* Active category banner */
+    .category-banner {
+        background: var(--ink);
+        border-radius: 8px;
+        padding: 1.25rem 1.75rem;
+        margin-bottom: 2rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        animation: fadeUp 0.3s ease both;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(8px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .category-banner__left { display: flex; flex-direction: column; gap: 0.2rem; }
+
+    .category-banner__eyebrow {
+        font-size: 0.68rem;
+        font-weight: 500;
+        letter-spacing: 0.12em;
+        text-transform: uppercase;
+        color: rgba(245,240,232,0.5);
+    }
+
+    .category-banner__name {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.25rem;
+        font-weight: 700;
+        color: var(--cream);
+    }
+
+    .category-banner__count {
+        font-size: 0.8rem;
+        color: rgba(245,240,232,0.5);
+        margin-top: 0.1rem;
+    }
+
+    .category-banner__clear {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 500;
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        text-decoration: none;
+        color: rgba(245,240,232,0.7);
+        border: 1px solid rgba(245,240,232,0.2);
+        padding: 0.45rem 0.9rem;
+        border-radius: 4px;
+        transition: background 0.2s, color 0.2s;
+        flex-shrink: 0;
+    }
+
+    .category-banner__clear:hover {
+        background: rgba(245,240,232,0.1);
+        color: var(--cream);
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.6rem 1.2rem;
+        border-radius: 3px;
+        transition: background 0.2s, color 0.2s, transform 0.15s;
+        cursor: pointer;
+        border: none;
+    }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+        background: var(--accent);
+        color: #fff;
+    }
+
+    .btn-primary:hover { background: #b83915; }
+
+    .btn-ghost {
+        background: transparent;
+        color: var(--warm-mid);
+        border: 1px solid var(--border);
+    }
+
+    .btn-ghost:hover {
+        background: var(--border);
+        color: var(--ink);
+    }
+
+    .btn-danger {
+        background: transparent;
+        color: #b83915;
+        border: 1px solid #E8C4B8;
+    }
+
+    .btn-danger:hover {
+        background: #b83915;
+        color: #fff;
+    }
+
+    /* ── PRODUCT GRID ── */
+    .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 2rem;
+    }
+
+    .product-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 6px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        transition: box-shadow 0.25s, transform 0.25s;
+        animation: fadeUp 0.4s ease both;
+    }
+
+    .product-card:hover {
+        box-shadow: 0 8px 32px rgba(26, 23, 20, 0.10);
+        transform: translateY(-3px);
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* staggered animation */
+    .product-card:nth-child(1) { animation-delay: 0.05s; }
+    .product-card:nth-child(2) { animation-delay: 0.10s; }
+    .product-card:nth-child(3) { animation-delay: 0.15s; }
+    .product-card:nth-child(4) { animation-delay: 0.20s; }
+    .product-card:nth-child(5) { animation-delay: 0.25s; }
+    .product-card:nth-child(6) { animation-delay: 0.30s; }
+
+    .product-card__image-wrap {
+        position: relative;
+        overflow: hidden;
+        aspect-ratio: 4 / 3;
+        background: var(--cream);
+    }
+
+    .product-card__image-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.4s ease;
+    }
+
+    .product-card:hover .product-card__image-wrap img {
+        transform: scale(1.04);
+    }
+
+    .product-card__body {
+        padding: 1.25rem 1.25rem 1rem;
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.35rem;
+    }
+
+    .product-card__name {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.05rem;
+        font-weight: 700;
+        color: var(--ink);
+        line-height: 1.3;
+    }
+
+    .product-card__price {
+        font-size: 1rem;
+        font-weight: 500;
+        color: var(--accent);
+        letter-spacing: 0.01em;
+    }
+
+    .product-card__rating {
+        display: flex;
+        align-items: center;
+        gap: 1px;
+        margin-top: 0.1rem;
+    }
+
+    .product-card__rating .star {
+        font-size: 0.85rem;
+        line-height: 1;
+    }
+
+    .product-card__rating .star.filled { color: #F59E0B; }
+    .product-card__rating .star.empty  { color: var(--border); }
+
+    .product-card__rating .rating-count {
+        font-size: 0.78rem;
+        color: var(--warm-mid);
+        margin-left: 0.35rem;
+    }
+
+    .product-card__footer {
+        padding: 0.75rem 1.25rem 1.25rem;
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .product-card__footer .btn-view {
+        flex: 1;
+        justify-content: center;
+        text-align: center;
+    }
+
+    .admin-actions {
+        display: flex;
+        gap: 0.4rem;
+    }
+
+    /* ── EMPTY STATE ── */
+    .empty-state {
+        grid-column: 1 / -1;
+        text-align: center;
+        padding: 5rem 2rem;
+        color: var(--warm-mid);
+    }
+
+    .empty-state__icon {
+        font-size: 3rem;
+        margin-bottom: 1rem;
+        opacity: 0.4;
+    }
+
+    .empty-state h2 {
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        color: var(--ink);
+        margin-bottom: 0.5rem;
+    }
+
+    .empty-state p {
+        font-size: 0.9rem;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+    <div class="page-header">
+        <div class="page-header-left">
+            <h1>{% if active_category %}{{ active_category.name }}{% else %}Products{% endif %}</h1>
+            <p>{% if active_category %}Products in this category{% else %}Browse our curated collection{% endif %}</p>
+        </div>
+        {% if user.is_staff %}
+            <a href="{% url 'product_add' %}" class="btn btn-primary">
+                + Add Product
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Category filter pills -->
+    {% if categories %}
+    <div class="filter-bar">
+        <span class="filter-bar__label">Filter:</span>
+        <a href="{% url 'product_list' %}"
+           class="filter-pill {% if not active_category %}active{% endif %}">
+            All
+        </a>
+        {% for cat in categories %}
+            <a href="{% url 'product_list' %}?category={{ cat.id }}"
+               class="filter-pill {% if active_category.id == cat.id %}active{% endif %}">
+                {{ cat.name }}
+                {% if active_category.id == cat.id %}<span class="pill-remove">✕</span>{% endif %}
+            </a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <!-- Active category banner -->
+    {% if active_category %}
+    <div class="category-banner">
+        <div class="category-banner__left">
+            <span class="category-banner__eyebrow">Browsing category</span>
+            <span class="category-banner__name">{{ active_category.name }}</span>
+            <span class="category-banner__count">{{ products|length }} product{{ products|length|pluralize }}</span>
+        </div>
+        <a href="{% url 'product_list' %}" class="category-banner__clear">✕ Clear filter</a>
+    </div>
+    {% endif %}
+
+    <div class="product-grid">
+        {% for product in products %}
+
+            <article class="product-card">
+
+                <div class="product-card__image-wrap">
+                    {% if product.images.first %}
+                        <img src="{{ product.images.first.image.url }}"
+                             alt="{{ product.name }}">
+                    {% else %}
+                        <img src="{% static 'images/no-image.png' %}"
+                             alt="No image available">
+                    {% endif %}
+                </div>
+
+                <div class="product-card__body">
+                    <h2 class="product-card__name">{{ product.name }}</h2>
+                    <span class="product-card__price">${{ product.price }}</span>
+
+                    <!-- Star rating -->
+                    <div class="product-card__rating">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= product.avg_rating|default:0 %}
+                                <span class="star filled">★</span>
+                            {% else %}
+                                <span class="star empty">★</span>
+                            {% endif %}
+                        {% endfor %}
+                        <span class="rating-count">({{ product.avg_rating|default:"0"|floatformat:1 }})</span>
+                    </div>
+                </div>
+
+                <div class="product-card__footer">
+                    <a href="{% url 'product_detail' product.id %}"
+                       class="btn btn-ghost btn-view">View Details</a>
+                    <a href="{% url 'reviews:add_review' product.id %}"
+                       class="btn btn-ghost" title="Write a review">⭐ Review</a>
+
+                    {% if user.is_staff %}
+                        <div class="admin-actions">
+                            <a href="{% url 'product_edit' product.id %}"
+                               class="btn btn-ghost" title="Edit">✏️</a>
+                            <a href="{% url 'product_delete' product.id %}"
+                               class="btn btn-danger" title="Delete">🗑</a>
+                        </div>
+                    {% endif %}
+                </div>
+
+            </article>
+
+        {% empty %}
+
+            <div class="empty-state">
+                <div class="empty-state__icon">🛍️</div>
+                <h2>No products yet</h2>
+                <p>Check back soon — new items are on their way.</p>
+                {% if user.is_staff %}
+                    <br>
+                    <a href="{% url 'product_add' %}" class="btn btn-primary">Add the first product</a>
+                {% endif %}
+            </div>
+
+        {% endfor %}
+    </div>
+
+{% endblock %}

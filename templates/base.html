@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}ShopMe{% endblock %}</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+    {% load static %}
+    {% comment %} <link rel="stylesheet" href="{% static 'css/base.css' %}"> {% endcomment %}
+    <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --cream: #F5F0E8;
+            --ink: #1A1714;
+            --warm-mid: #6B5D4F;
+            --accent: #C8421A;
+            --accent-light: #E8C4B8;
+            --border: #D8CEBF;
+            --nav-h: 64px;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background-color: var(--cream);
+            color: var(--ink);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            font-size: 15px;
+            line-height: 1.6;
+        }
+
+        /* ── HEADER ── */
+        header {
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            background-color: var(--ink);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+        }
+
+        nav {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            height: var(--nav-h);
+            display: flex;
+            align-items: center;
+            gap: 0;
+        }
+
+        .nav-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--cream);
+            text-decoration: none;
+            letter-spacing: -0.01em;
+            margin-right: auto;
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+        }
+
+        .nav-brand .brand-dot {
+            display: inline-block;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--accent);
+            margin-bottom: 2px;
+        }
+
+        .nav-links {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .nav-links a {
+            font-family: 'DM Sans', sans-serif;
+            font-size: 0.8rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            color: rgba(245, 240, 232, 0.6);
+            text-decoration: none;
+            padding: 0.45rem 0.85rem;
+            border-radius: 3px;
+            transition: color 0.2s, background 0.2s;
+        }
+
+        .nav-links a:hover {
+            color: var(--cream);
+            background: rgba(255,255,255,0.07);
+        }
+
+        .nav-divider {
+            width: 1px;
+            height: 18px;
+            background: rgba(255,255,255,0.12);
+            margin: 0 0.5rem;
+        }
+
+        .nav-links a.nav-cta {
+            color: var(--cream);
+            background: var(--accent);
+            padding: 0.45rem 1rem;
+        }
+
+        .nav-links a.nav-cta:hover {
+            background: #b83915;
+        }
+
+        /* ── MESSAGES ── */
+        .messages-container {
+            max-width: 1280px;
+            margin: 1.5rem auto 0;
+            padding: 0 2rem;
+        }
+
+        .message {
+            padding: 0.75rem 1.25rem;
+            border-left: 3px solid var(--accent);
+            background: var(--accent-light);
+            color: var(--ink);
+            border-radius: 0 4px 4px 0;
+            font-size: 0.88rem;
+            margin-bottom: 0.5rem;
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-6px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ── MAIN ── */
+        main {
+            flex: 1;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 3rem 2rem;
+        }
+
+        /* ── FOOTER ── */
+        footer {
+            background: var(--ink);
+            color: rgba(245, 240, 232, 0.45);
+            padding: 0;
+        }
+
+        .footer-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 2.5rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .footer-brand {
+            font-family: 'Playfair Display', serif;
+            font-size: 1.1rem;
+            color: rgba(245, 240, 232, 0.7);
+        }
+
+        .footer-copy {
+            font-size: 0.8rem;
+            letter-spacing: 0.04em;
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 1.5rem;
+        }
+
+        .footer-links a {
+            font-size: 0.78rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: rgba(245, 240, 232, 0.35);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+
+        .footer-links a:hover {
+            color: rgba(245, 240, 232, 0.8);
+        }
+
+        .footer-top-line {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(200,66,26,0.5), transparent);
+        }
+
+        /* ── MOBILE ── */
+        .nav-toggle {
+            display: none;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            padding: 6px;
+            background: none;
+            border: none;
+        }
+
+        .nav-toggle span {
+            display: block;
+            width: 22px;
+            height: 1.5px;
+            background: var(--cream);
+            transition: transform 0.25s, opacity 0.25s;
+        }
+
+        @media (max-width: 768px) {
+            .nav-toggle {
+                display: flex;
+            }
+
+            .nav-links {
+                display: none;
+                position: absolute;
+                top: var(--nav-h);
+                left: 0;
+                right: 0;
+                background: var(--ink);
+                flex-direction: column;
+                align-items: stretch;
+                padding: 1rem 1.5rem 1.5rem;
+                gap: 0.25rem;
+                border-bottom: 1px solid rgba(255,255,255,0.08);
+            }
+
+            .nav-links.open {
+                display: flex;
+            }
+
+            .nav-links a {
+                padding: 0.6rem 0.5rem;
+                font-size: 0.85rem;
+            }
+
+            .nav-divider {
+                width: 100%;
+                height: 1px;
+                margin: 0.25rem 0;
+            }
+
+            main {
+                padding: 2rem 1.25rem;
+            }
+
+            .footer-inner {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 1rem;
+            }
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+    <header>
+        <nav>
+            <a href="/" class="nav-brand">
+                Shop<em>Me</em><span class="brand-dot"></span>
+            </a>
+
+            <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation" aria-expanded="false">
+                <span></span>
+                <span></span>
+                <span></span>
+            </button>
+
+            <div class="nav-links" id="navLinks">
+                <a href="{% url 'product_list' %}">Products</a>
+                <a href="{% url 'category_list' %}">Categories</a>
+                <a href="{% url 'blog_list' %}">Blog</a>
+                <div class="nav-divider"></div>
+                {% if user.is_authenticated %}
+                    <a href="{% url 'order_list' %}">Order</a>
+                    <a href="{% url 'profile' %}">Profile</a>
+                    <a href="{% url 'logout' %}" class="nav-cta">Logout</a>
+                {% else %}
+                    <a href="{% url 'login' %}">Login</a>
+                    <a href="{% url 'register' %}" class="nav-cta">Register</a>
+                {% endif %}
+            </div>
+        </nav>
+    </header>
+
+    {% if messages %}
+        <div class="messages-container">
+            {% for message in messages %}
+                <div class="message {{ message.tags }}">{{ message }}</div>
+            {% endfor %}
+        </div>
+    {% endif %}
+
+    <main>
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <footer>
+        <div class="footer-top-line"></div>
+        <div class="footer-inner">
+            <span class="footer-brand">Shop<em>Me</em></span>
+            <div class="footer-links">
+                <a href="{% url 'product_list' %}">Products</a>
+                <a href="{% url 'category_list' %}">Categories</a>
+                <a href="{% url 'blog_list' %}">Blog</a>
+            </div>
+            <span class="footer-copy">&copy; 2026 ShopMe. All rights reserved.</span>
+        </div>
+    </footer>
+
+    {% comment %} <script src="{% static 'js/base.js' %}"></script> {% endcomment %}
+    <script>
+        const toggle = document.getElementById('navToggle');
+        const links  = document.getElementById('navLinks');
+
+        toggle.addEventListener('click', () => {
+            const isOpen = links.classList.toggle('open');
+            toggle.setAttribute('aria-expanded', isOpen);
+        });
+
+        // Close menu when a link is clicked
+        links.querySelectorAll('a').forEach(a => {
+            a.addEventListener('click', () => {
+                links.classList.remove('open');
+                toggle.setAttribute('aria-expanded', false);
+            });
+        });
+    </script>
+    {% block extra_scripts %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,209 @@
+{% extends 'base.html' %}
+{% block title %}My Profile — ShopMe{% endblock %}
+
+{% block extra_head %}
+<style>
+    .profile-page {
+        max-width: 680px;
+        margin: 0 auto;
+    }
+
+    .profile-page__header {
+        margin-bottom: 2.5rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        align-items: flex-end;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+    }
+
+    .profile-page__header h1 {
+        font-family: 'Playfair Display', serif;
+        font-size: clamp(1.75rem, 3.5vw, 2.5rem);
+        font-weight: 700;
+        line-height: 1.15;
+        color: var(--ink);
+    }
+
+    .profile-page__header p {
+        margin-top: 0.35rem;
+        font-size: 0.88rem;
+        color: var(--warm-mid);
+    }
+
+    /* ── CARD ── */
+    .profile-card {
+        background: #fff;
+        border: 1px solid var(--border);
+        border-radius: 8px;
+        overflow: hidden;
+        animation: fadeUp 0.35s ease both;
+    }
+
+    @keyframes fadeUp {
+        from { opacity: 0; transform: translateY(12px); }
+        to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Avatar banner */
+    .profile-card__banner {
+        height: 90px;
+        background: linear-gradient(120deg, var(--ink) 0%, #3d302a 100%);
+        position: relative;
+    }
+
+    .profile-card__avatar {
+        position: absolute;
+        bottom: -32px;
+        left: 2rem;
+        width: 64px;
+        height: 64px;
+        border-radius: 50%;
+        background: var(--accent);
+        border: 3px solid #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: 'Playfair Display', serif;
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: #fff;
+        text-transform: uppercase;
+        letter-spacing: -1px;
+        box-shadow: 0 2px 12px rgba(0,0,0,0.15);
+    }
+
+    .profile-card__body {
+        padding: 3rem 2rem 2rem;
+    }
+
+    /* Fields */
+    .profile-fields {
+        display: grid;
+        gap: 0;
+    }
+
+    .profile-field {
+        display: grid;
+        grid-template-columns: 160px 1fr;
+        align-items: baseline;
+        gap: 1rem;
+        padding: 1rem 0;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .profile-field:last-child { border-bottom: none; }
+
+    .profile-field__label {
+        font-size: 0.75rem;
+        font-weight: 500;
+        letter-spacing: 0.09em;
+        text-transform: uppercase;
+        color: var(--warm-mid);
+    }
+
+    .profile-field__value {
+        font-size: 0.95rem;
+        color: var(--ink);
+        word-break: break-word;
+    }
+
+    .profile-field__value.empty {
+        color: var(--border);
+        font-style: italic;
+        font-size: 0.88rem;
+    }
+
+    /* Actions */
+    .profile-card__footer {
+        padding: 1.5rem 2rem;
+        border-top: 1px solid var(--border);
+        background: var(--cream);
+        display: flex;
+        justify-content: flex-end;
+    }
+
+    .btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        font-family: 'DM Sans', sans-serif;
+        font-size: 0.8rem;
+        font-weight: 500;
+        letter-spacing: 0.07em;
+        text-transform: uppercase;
+        text-decoration: none;
+        padding: 0.65rem 1.4rem;
+        border-radius: 4px;
+        transition: background 0.2s, color 0.2s, transform 0.15s;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn:active { transform: scale(0.97); }
+    .btn-primary { background: var(--accent); color: #fff; }
+    .btn-primary:hover { background: #b83915; }
+
+    @media (max-width: 520px) {
+        .profile-field { grid-template-columns: 1fr; gap: 0.25rem; }
+        .profile-card__body { padding: 3rem 1.25rem 1.5rem; }
+        .profile-card__footer { padding: 1.25rem; }
+        .profile-card__avatar { left: 1.25rem; }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="profile-page">
+
+    <div class="profile-page__header">
+        <div>
+            <h1>My Profile</h1>
+            <p>Your account information</p>
+        </div>
+    </div>
+
+    <div class="profile-card">
+        <div class="profile-card__banner">
+            <div class="profile-card__avatar">{{ user.username|slice:":1" }}</div>
+        </div>
+
+        <div class="profile-card__body">
+            <div class="profile-fields">
+
+                <div class="profile-field">
+                    <span class="profile-field__label">Username</span>
+                    <span class="profile-field__value">{{ user.username }}</span>
+                </div>
+
+                <div class="profile-field">
+                    <span class="profile-field__label">Email</span>
+                    <span class="profile-field__value">{{ user.email|default:"—" }}</span>
+                </div>
+
+                <div class="profile-field">
+                    <span class="profile-field__label">Address</span>
+                    <span class="profile-field__value {% if not user.address %}empty{% endif %}">
+                        {{ user.address|default:"Not provided" }}
+                    </span>
+                </div>
+
+                <div class="profile-field">
+                    <span class="profile-field__label">Phone Number</span>
+                    <span class="profile-field__value {% if not user.phone_number %}empty{% endif %}">
+                        {{ user.phone_number|default:"Not provided" }}
+                    </span>
+                </div>
+
+            </div>
+        </div>
+
+        <div class="profile-card__footer">
+            <a href="{% url 'edit_profile' %}" class="btn btn-primary">✏️ Edit Profile</a>
+        </div>
+    </div>
+
+</div>
+{% endblock %}
